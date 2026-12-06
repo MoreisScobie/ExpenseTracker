@@ -8,6 +8,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -23,6 +24,7 @@ import java.util.Locale;
 /** Category management; database work stays in CategoryDAO. */
 public class CategoryView extends BorderPane {
     private final CategoryDAO categoryDAO = new CategoryDAO();
+    private final Runnable onCategoriesChanged;
     private final TableView<Category> table = new TableView<>();
     private final TextField nameField = new TextField();
     private final TextField limitField = new TextField();
@@ -31,6 +33,11 @@ public class CategoryView extends BorderPane {
     private final NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
 
     public CategoryView() throws SQLException {
+        this(() -> { });
+    }
+
+    public CategoryView(Runnable onCategoriesChanged) throws SQLException {
+        this.onCategoriesChanged = onCategoriesChanged;
         setPadding(new Insets(24));
         setStyle("-fx-background-color: #f5f7fb; -fx-font-size: 14px;");
 
@@ -44,7 +51,12 @@ public class CategoryView extends BorderPane {
 
         configureTable();
         VBox form = createForm();
-        HBox content = new HBox(20, table, form);
+        ScrollPane formScroll = new ScrollPane(form);
+        formScroll.setFitToWidth(true);
+        formScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        formScroll.setPrefWidth(330);
+        formScroll.setMinWidth(330);
+        HBox content = new HBox(20, table, formScroll);
         HBox.setHgrow(table, Priority.ALWAYS);
         setCenter(content);
 
@@ -139,7 +151,7 @@ public class CategoryView extends BorderPane {
             return;
         }
         try {
-            String name = nameField.getText().trim();
+            String name = nameField.getText().strip();
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Enter a category name.");
             }
@@ -166,7 +178,7 @@ public class CategoryView extends BorderPane {
     }
 
     private Double parseLimit() {
-        String text = limitField.getText().trim();
+        String text = limitField.getText().strip();
         if (text.isEmpty()) {
             return null;
         }
@@ -218,6 +230,8 @@ public class CategoryView extends BorderPane {
             showError("Category list could not be refreshed",
                     "Your change was saved, but the list could not be reloaded. Please restart the app.");
         }
+        // Refresh category names and choices in the Expenses screen after a saved change.
+        onCategoriesChanged.run();
     }
 
     private void clearForm() {
