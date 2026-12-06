@@ -6,14 +6,26 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DatabaseManager {
-    // Saves expenses.db directly inside your project root folder
-    private static final String DB_URL = "jdbc:sqlite:expenses.db";
+    // Launch from the project folder so the database stays inside the project.
+    static final String DB_URL = "jdbc:sqlite:expenses.db";
 
     public static Connection getConnection() throws SQLException {
-        Connection conn = DriverManager.getConnection(DB_URL);
+        return getConnection(DB_URL);
+    }
+
+    /** Opens another database file when an isolated database is needed, such as in tests. */
+    public static Connection getConnection(String databaseUrl) throws SQLException {
+        Connection conn = DriverManager.getConnection(databaseUrl);
         // SQLite requires enabling foreign key enforcement per connection
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("PRAGMA foreign_keys = ON;");
+        } catch (SQLException error) {
+            try {
+                conn.close();
+            } catch (SQLException closeError) {
+                error.addSuppressed(closeError);
+            }
+            throw error;
         }
         return conn;
     }
@@ -21,7 +33,11 @@ public class DatabaseManager {
     /**
      * Call this once in Main.start() before loading the UI.
      */
-    public static void initializeDatabase() {
+    public static void initializeDatabase() throws SQLException {
+        initializeDatabase(DB_URL);
+    }
+
+    public static void initializeDatabase(String databaseUrl) throws SQLException {
         String createCategoriesTable = """
             CREATE TABLE IF NOT EXISTS categories (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -43,12 +59,10 @@ public class DatabaseManager {
         
                 """;
 
-        try (Connection conn = getConnection();
+        try (Connection conn = getConnection(databaseUrl);
              Statement stmt = conn.createStatement()) {
             stmt.execute(createCategoriesTable);
             stmt.execute(createExpensesTable);
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
     }
 }
