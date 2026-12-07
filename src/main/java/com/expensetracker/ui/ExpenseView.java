@@ -41,9 +41,15 @@ public class ExpenseView extends BorderPane {
     private final NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
     private boolean refreshing;
     private String invalidDateText;
+    private Runnable onExpensesChanged = () -> { };
 
     public ExpenseView() throws SQLException {
         this(new ExpenseDAO(), new CategoryDAO());
+    }
+
+    public ExpenseView(Runnable onExpensesChanged) throws SQLException {
+        this();
+        this.onExpensesChanged = java.util.Objects.requireNonNull(onExpensesChanged);
     }
 
     ExpenseView(ExpenseDAO expenseDAO, CategoryDAO categoryDAO) throws SQLException {
@@ -316,6 +322,8 @@ public class ExpenseView extends BorderPane {
             showError("Expense list could not be refreshed",
                     "Your change was saved, but the list and total could not be reloaded. Please restart the app.");
         }
+        // The monthly summary refreshes only after a successful database change.
+        onExpensesChanged.run();
     }
 
     private void clearForm() {

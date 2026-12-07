@@ -1,6 +1,7 @@
 package com.expensetracker.model;
 
-
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 public class CategorySummary {
     private String categoryName;
@@ -18,10 +19,28 @@ public class CategorySummary {
     public Double getMonthlyLimit() { return monthlyLimit; }
 
     public boolean isOverLimit() {
-        return monthlyLimit != null && totalSpent > monthlyLimit;
+        if (monthlyLimit == null) {
+            return false;
+        }
+        // SQLite SUM can overflow even when each saved amount is finite.
+        if (!Double.isFinite(totalSpent) || !Double.isFinite(monthlyLimit)) {
+            return totalSpent > monthlyLimit;
+        }
+        return money(totalSpent).compareTo(money(monthlyLimit)) > 0;
     }
 
     public double getAmountOverLimit() {
-        return isOverLimit() ? (totalSpent - monthlyLimit) : 0.0;
+        if (!isOverLimit()) {
+            return 0.0;
+        }
+        if (!Double.isFinite(totalSpent)) {
+            return Double.POSITIVE_INFINITY;
+        }
+        return money(totalSpent).subtract(money(monthlyLimit)).doubleValue();
+    }
+
+    private static BigDecimal money(double value) {
+        // Compare the cents shown in the summary, not binary floating-point residue.
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP);
     }
 }
