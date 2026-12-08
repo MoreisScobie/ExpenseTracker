@@ -138,7 +138,7 @@ public class MonthlySummaryView extends BorderPane {
     private void configureCategoryTable() {
         categoryTable.setId("summary-categories");
         categoryTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
-        categoryTable.setPlaceholder(new Label("Create spending categories in the Categories tab."));
+        categoryTable.setPlaceholder(new Label("Create spending categories in the Categories screen."));
         categoryTable.getColumns().add(column("Category", CategorySummary::getCategoryName, 210));
         categoryTable.getColumns().add(column("Spent", row -> formatMoney(row.getTotalSpent()), 150));
         categoryTable.getColumns().add(column("Monthly limit", row -> row.getMonthlyLimit() == null
@@ -235,7 +235,7 @@ public class MonthlySummaryView extends BorderPane {
                     : overLimit + (overLimit == 1 ? " category is" : " categories are") + " over the monthly limit."));
             if (!Double.isFinite(monthlyTotal)) {
                 status.setText(status.getText() + " Some totals exceed the supported range. "
-                        + "Edit or delete unusually large amounts in the Expenses tab.");
+                        + "Edit or delete unusually large amounts in the Expenses screen.");
             }
         } catch (SQLException error) {
             restoreSelectors();
