@@ -216,7 +216,7 @@ public class ExpenseView extends BorderPane {
         return button;
     }
 
-    /** Refresh stored data after switching tabs, preserving in-progress form edits. */
+    /** Refresh stored data after switching screens, preserving in-progress form edits. */
     public void refreshData() throws SQLException {
         List<Category> categories = categoryDAO.getAllCategories();
         Integer formCategoryId = categoryField.getValue() == null ? null : categoryField.getValue().getId();
@@ -248,7 +248,7 @@ public class ExpenseView extends BorderPane {
             }
             total.setText("All-time spending: " + currency.format(allTimeTotal));
             categoryHint.setText(categories.isEmpty()
-                    ? "Create a category in the Categories tab before adding an expense."
+                    ? "Create a category in the Categories screen before adding an expense."
                     : "Choose an existing category. A blank date uses today's date.");
         } finally {
             refreshing = false;
@@ -271,7 +271,7 @@ public class ExpenseView extends BorderPane {
             String date = ExpenseValidation.normalizeDate(dateField.getEditor().getText());
             Category category = categoryField.getValue();
             if (category == null) {
-                throw new IllegalArgumentException("Choose an existing category. Create one in the Categories tab if needed.");
+                throw new IllegalArgumentException("Choose an existing category. Create one in the Categories screen if needed.");
             }
             if (editing) {
                 expenseDAO.updateExpense(new Expense(selected.getId(), amount, date, description,
@@ -356,7 +356,7 @@ public class ExpenseView extends BorderPane {
         error.printStackTrace();
         String details = String.valueOf(error.getMessage()).toLowerCase(Locale.ROOT);
         showError(heading, details.contains("foreign key")
-                ? "That category is no longer available. Return to the Expenses tab and choose an existing category."
+                ? "That category is no longer available. Return to the Expenses screen and choose an existing category."
                 : "Please try again. If this continues, check that expenses.db is writable.");
     }
 

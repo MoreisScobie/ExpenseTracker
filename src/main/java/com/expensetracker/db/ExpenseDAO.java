@@ -196,7 +196,7 @@ public class ExpenseDAO {
                 }
             }
         }
-        throw new IllegalArgumentException("Choose an existing category. Create one in the Categories tab if needed.");
+        throw new IllegalArgumentException("Choose an existing category. Create one in the Categories screen if needed.");
     }
 
     private static String validateMonth(String yearMonth) {
