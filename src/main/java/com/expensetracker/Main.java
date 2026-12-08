@@ -3,6 +3,7 @@ package com.expensetracker;
 import com.expensetracker.db.DatabaseManager;
 import com.expensetracker.ui.CategoryView;
 import com.expensetracker.ui.ExpenseView;
+import com.expensetracker.ui.MonthlySummaryView;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
@@ -18,17 +19,27 @@ public class Main extends Application {
     @Override
     public void start(Stage primaryStage) {
         try {
-            // Create the database before loading either screen.
+            // Create the database before loading the screens.
             DatabaseManager.initializeDatabase();
-            ExpenseView expenses = new ExpenseView();
-            CategoryView categories = new CategoryView(() -> refreshExpenses(expenses, primaryStage));
+            MonthlySummaryView summary = new MonthlySummaryView();
+            ExpenseView expenses = new ExpenseView(() -> refreshSummary(summary, primaryStage));
+            CategoryView categories = new CategoryView(() -> {
+                refreshExpenses(expenses, primaryStage);
+                refreshSummary(summary, primaryStage);
+            });
             Tab expensesTab = new Tab("Expenses", expenses);
             Tab categoriesTab = new Tab("Categories", categories);
-            TabPane tabs = new TabPane(expensesTab, categoriesTab);
+            Tab summaryTab = new Tab("Monthly summary", summary);
+            TabPane tabs = new TabPane(expensesTab, categoriesTab, summaryTab);
             tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
             expensesTab.setOnSelectionChanged(event -> {
                 if (expensesTab.isSelected()) {
                     refreshExpenses(expenses, primaryStage);
+                }
+            });
+            summaryTab.setOnSelectionChanged(event -> {
+                if (summaryTab.isSelected()) {
+                    refreshSummary(summary, primaryStage);
                 }
             });
             Scene scene = new Scene(tabs, 1100, 760);
@@ -60,6 +71,21 @@ public class Main extends Application {
             alert.setHeaderText("The expense list could not be reloaded.");
             alert.setContentText("Any saved changes are still saved. Check that expenses.db "
                     + "is accessible, then return to the Expenses tab to try again.");
+            alert.showAndWait();
+        }
+    }
+
+    private void refreshSummary(MonthlySummaryView summary, Stage owner) {
+        try {
+            summary.refreshData();
+        } catch (SQLException error) {
+            error.printStackTrace();
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.initOwner(owner);
+            alert.setTitle("Unable to refresh monthly summary");
+            alert.setHeaderText("The monthly summary could not be reloaded.");
+            alert.setContentText("Any saved changes are still saved. Check that expenses.db "
+                    + "is accessible, then return to Monthly summary or choose Refresh to try again.");
             alert.showAndWait();
         }
     }

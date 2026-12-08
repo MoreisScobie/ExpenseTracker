@@ -157,6 +157,19 @@ public class ExpenseDAO {
         return getTotal(null);
     }
 
+    /** Returns the total for one YYYY-MM month across all categories. */
+    public double getMonthlyTotal(String yearMonth) throws SQLException {
+        String month = validateMonth(yearMonth);
+        String sql = "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE date LIKE ?";
+        try (Connection conn = DatabaseManager.getConnection(databaseUrl);
+             PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setString(1, month + "-%");
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next() ? rs.getDouble(1) : 0.0;
+            }
+        }
+    }
+
     /** Returns the total over all dates; null means every category. */
     public double getTotal(Integer categoryId) throws SQLException {
         String sql = "SELECT COALESCE(SUM(amount), 0) FROM expenses"
